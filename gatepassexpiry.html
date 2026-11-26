@@ -223,15 +223,15 @@
         <p id="attachments-help" class="text-xs text-gray-400 mb-3">Save the record first, then upload the front and back.</p>
         <div class="flex flex-wrap gap-3">
           <div>
-            <input type="file" id="gate-pass-front" accept=".jpg,.jpeg,.pdf,image/jpeg,application/pdf,image/png,image/gif,image/webp,images/*" class="hidden" disabled>
+            <input type="file" id="gate-pass-front" accept=".jpg,.jpeg,.png,.webp,.gif,.bmp,.tif,.tiff,.heic,.avif,.pdf,image/jpeg,image/png,image/webp,image/gif,image/bmp,image/tiff,image/heic,image/heif,image/avif,application/pdf" class="hidden" disabled>
             <button type="button" id="upload-gate-pass-front" class="attachment-button px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white text-sm font-bold rounded transition" disabled>Upload Gate Pass Front</button>
           </div>
           <div>
-            <input type="file" id="gate-pass-back" accept=".jpg,.jpeg,.pdf,image/jpeg,application/pdf,image/png,image/gif,image/webp,images/*" class="hidden" disabled>
+            <input type="file" id="gate-pass-back" accept=".jpg,.jpeg,.png,.webp,.gif,.bmp,.tif,.tiff,.heic,.avif,.pdf,image/jpeg,image/png,image/webp,image/gif,image/bmp,image/tiff,image/heic,image/heif,image/avif,application/pdf" class="hidden" disabled>
             <button type="button" id="upload-gate-pass-back" class="attachment-button px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white text-sm font-bold rounded transition" disabled>Upload Gate Pass Back</button>
           </div>
         </div>
-        <p id="attachment-status" class="text-xs text-gray-400 mt-3" role="status" aria-live="polite">JPG or PDF, up to 10 MB each.</p>
+        <p id="attachment-status" class="text-xs text-gray-400 mt-3" role="status" aria-live="polite">Images or PDF, up to 10 MB each.</p>
       </div>
       <div class="mt-8 flex justify-end gap-3">
         <button id="modal-cancel" class="px-4 py-2 text-sm text-gray-400 hover:text-white transition">Cancel</button>
@@ -299,8 +299,8 @@
     // TRANSLATIONS
     // ======================
     const translations = {
-      en: { title: "Identity Command", search: "Search identity...", addNew: "+ ADD NEW", edit: "Edit", delete: "Delete", print: "Print", exportPDF: "PDF", sn: "SN", fileNo: "File No", name: "Name", gatepassExp: "GatePass Exp.", passportExp: "Passport Exp.", visaExpiry: "Visa Expiry", gpDays: "GP Days", ppDays: "PP Days", visaDays: "Visa Days", ppBeforeGp: "PP < GP?", actions: "Actions", save: "Save Record", cancel: "Cancel", confirmDelete: "Delete this record?", backToHome: "← Home", notifications: "Security Alerts", expired: "EXPIRED", urgent: "URGENT", warning: "WARNING", daysRemaining: "days left", noNotifications: "All systems normal.", sortGatePass: "🎫 GatePass", sortPassport: "📘 Passport", sortVisa: "🛂 Visa", attachments: "Gate Pass Attachments", uploadFront: "Upload Gate Pass Front", uploadBack: "Upload Gate Pass Back", viewAttachments: "View Attachments", saveFirst: "Save the record first, then upload the front and back.", fileHint: "JPG or PDF, up to 10 MB each.", noAttachments: "No gate pass attachments uploaded.", front: "Front", back: "Back", download: "Download", uploading: "Uploading", uploaded: "uploaded successfully.", close: "Close" },
-      ar: { title: "قيادة الهوية", search: "بحث...", addNew: "+ إضافة جديد", edit: "تعديل", delete: "حذف", print: "طباعة", exportPDF: "PDF", sn: "الرقم", fileNo: "رقم الملف", name: "الاسم", gatepassExp: "انتهاء التصريح", passportExp: "انتهاء الجواز", visaExpiry: "انتهاء التأشيرة", gpDays: "أيام التصريح", ppDays: "أيام الجواز", visaDays: "أيام التأشيرة", ppBeforeGp: "الجواز قبل التصريح؟", actions: "إجراءات", save: "حفظ", cancel: "إلغاء", confirmDelete: "حذف هذا السجل؟", backToHome: "← الرئيسية", notifications: "تنبيهات أمنية", expired: "منتهي", urgent: "عاجل", warning: "تحذير", daysRemaining: "يوم متبقي", noNotifications: "النظام آمن.", sortGatePass: "🎫 التصريح", sortPassport: "📘 الجواز", sortVisa: "🛂 التأشيرة", attachments: "مرفقات التصريح", uploadFront: "رفع وجه التصريح", uploadBack: "رفع ظهر التصريح", viewAttachments: "عرض المرفقات", saveFirst: "احفظ السجل أولاً، ثم ارفع الوجه والظهر.", fileHint: "JPG أو PDF، بحد أقصى 10 ميجابايت لكل ملف.", noAttachments: "لم يتم رفع أي مرفقات للتصريح.", front: "الوجه", back: "الظهر", download: "تنزيل", uploading: "جارٍ الرفع", uploaded: "تم الرفع بنجاح.", close: "إغلاق" }
+      en: { title: "Identity Command", search: "Search identity...", addNew: "+ ADD NEW", edit: "Edit", delete: "Delete", print: "Print", exportPDF: "PDF", sn: "SN", fileNo: "File No", name: "Name", gatepassExp: "GatePass Exp.", passportExp: "Passport Exp.", visaExpiry: "Visa Expiry", gpDays: "GP Days", ppDays: "PP Days", visaDays: "Visa Days", ppBeforeGp: "PP < GP?", actions: "Actions", save: "Save Record", cancel: "Cancel", confirmDelete: "Delete this record?", backToHome: "← Home", notifications: "Security Alerts", expired: "EXPIRED", urgent: "URGENT", warning: "WARNING", daysRemaining: "days left", noNotifications: "All systems normal.", sortGatePass: "🎫 GatePass", sortPassport: "📘 Passport", sortVisa: "🛂 Visa", attachments: "Gate Pass Attachments", uploadFront: "Upload Gate Pass Front", uploadBack: "Upload Gate Pass Back", viewAttachments: "View Attachments", saveFirst: "Save the record first, then upload the front and back.", fileHint: "Images or PDF, up to 10 MB each.", noAttachments: "No gate pass attachments uploaded.", front: "Front", back: "Back", download: "Download", uploading: "Uploading", uploaded: "uploaded successfully.", close: "Close" },
+      ar: { title: "قيادة الهوية", search: "بحث...", addNew: "+ إضافة جديد", edit: "تعديل", delete: "حذف", print: "طباعة", exportPDF: "PDF", sn: "الرقم", fileNo: "رقم الملف", name: "الاسم", gatepassExp: "انتهاء التصريح", passportExp: "انتهاء الجواز", visaExpiry: "انتهاء التأشيرة", gpDays: "أيام التصريح", ppDays: "أيام الجواز", visaDays: "أيام التأشيرة", ppBeforeGp: "الجواز قبل التصريح؟", actions: "إجراءات", save: "حفظ", cancel: "إلغاء", confirmDelete: "حذف هذا السجل؟", backToHome: "← الرئيسية", notifications: "تنبيهات أمنية", expired: "منتهي", urgent: "عاجل", warning: "تحذير", daysRemaining: "يوم متبقي", noNotifications: "النظام آمن.", sortGatePass: "🎫 التصريح", sortPassport: "📘 الجواز", sortVisa: "🛂 التأشيرة", attachments: "مرفقات التصريح", uploadFront: "رفع وجه التصريح", uploadBack: "رفع ظهر التصريح", viewAttachments: "عرض المرفقات", saveFirst: "احفظ السجل أولاً، ثم ارفع الوجه والظهر.", fileHint: "صور أو PDF، بحد أقصى 10 ميجابايت لكل ملف.", noAttachments: "لم يتم رفع أي مرفقات للتصريح.", front: "الوجه", back: "الظهر", download: "تنزيل", uploading: "جارٍ الرفع", uploaded: "تم الرفع بنجاح.", close: "إغلاق" }
     };
 
     function updateUI() {
@@ -579,12 +579,19 @@
             image.className = 'attachment-preview';
             image.alt = heading.textContent;
             image.src = item.url;
+            image.onerror = () => {
+              image.replaceWith();
+              const fallback = document.createElement('p');
+              fallback.className = 'p-8 text-center text-gray-400';
+              fallback.textContent = `${t.download} ${heading.textContent}`;
+              section.appendChild(fallback);
+            };
             section.appendChild(image);
           }
           const download = document.createElement('a');
           download.className = 'inline-block mt-3 px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-bold rounded transition';
           download.href = item.url;
-          download.download = `${item.side}.${item.type === 'application/pdf' ? 'pdf' : 'jpg'}`;
+          download.download = item.path.split('/').pop();
           download.target = '_blank';
           download.rel = 'noopener noreferrer';
           download.textContent = t.download;
