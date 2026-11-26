@@ -21,6 +21,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script src="gis-auth.js"></script>
+  <script src="gate-pass-attachments.js"></script>
 
   <style>
     :root {
@@ -85,6 +86,10 @@
       z-index: 50; transform: translateX(120%); transition: transform 0.3s ease;
     }
     .notification-panel.show { transform: translateX(0); }
+
+    .attachment-button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .attachment-preview { width: 100%; height: 20rem; object-fit: contain; background: #0f172a; border-radius: 0.75rem; }
+    .attachment-frame { width: 100%; height: 20rem; border: 0; border-radius: 0.75rem; background: #0f172a; }
   </style>
   
   <script>
@@ -213,10 +218,35 @@
         <div><label class="block text-xs text-gray-400 mb-1">Passport Exp.</label><input type="date" id="passport_exp_date" class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white focus:border-cyan-500 outline-none" /></div>
         <div><label class="block text-xs text-gray-400 mb-1">Visa Expiry</label><input type="date" id="visa_exp_date" class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white focus:border-cyan-500 outline-none" /></div>
       </div>
+      <div class="mt-6 border-t border-gray-700 pt-4">
+        <h3 id="attachments-title" class="text-sm font-bold text-white mb-1">Gate Pass Attachments</h3>
+        <p id="attachments-help" class="text-xs text-gray-400 mb-3">Save the record first, then upload the front and back.</p>
+        <div class="flex flex-wrap gap-3">
+          <div>
+            <input type="file" id="gate-pass-front" accept=".jpg,.jpeg,.pdf,image/jpeg,application/pdf" class="hidden" disabled>
+            <button type="button" id="upload-gate-pass-front" class="attachment-button px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white text-sm font-bold rounded transition" disabled>Upload Gate Pass Front</button>
+          </div>
+          <div>
+            <input type="file" id="gate-pass-back" accept=".jpg,.jpeg,.pdf,image/jpeg,application/pdf" class="hidden" disabled>
+            <button type="button" id="upload-gate-pass-back" class="attachment-button px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white text-sm font-bold rounded transition" disabled>Upload Gate Pass Back</button>
+          </div>
+        </div>
+        <p id="attachment-status" class="text-xs text-gray-400 mt-3" role="status" aria-live="polite">JPG or PDF, up to 10 MB each.</p>
+      </div>
       <div class="mt-8 flex justify-end gap-3">
         <button id="modal-cancel" class="px-4 py-2 text-sm text-gray-400 hover:text-white transition">Cancel</button>
         <button id="modal-save" class="px-6 py-2 bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-bold rounded shadow-lg shadow-cyan-500/20 transition">Save Record</button>
       </div>
+    </div>
+  </div>
+
+  <div id="attachments-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-[60] hidden" role="dialog" aria-modal="true" aria-labelledby="attachments-modal-title">
+    <div class="glass bg-gray-900 p-6 rounded-2xl w-full max-w-3xl shadow-2xl border border-gray-700">
+      <div class="flex justify-between items-center border-b border-gray-700 pb-3 mb-4">
+        <h2 id="attachments-modal-title" class="text-xl font-bold text-white">Gate Pass Attachments</h2>
+        <button type="button" id="close-attachments" class="text-gray-400 hover:text-white text-2xl" aria-label="Close">×</button>
+      </div>
+      <div id="attachments-content" class="space-y-5"></div>
     </div>
   </div>
 
@@ -269,8 +299,8 @@
     // TRANSLATIONS
     // ======================
     const translations = {
-      en: { title: "Identity Command", search: "Search identity...", addNew: "+ ADD NEW", edit: "Edit", delete: "Delete", print: "Print", exportPDF: "PDF", sn: "SN", fileNo: "File No", name: "Name", gatepassExp: "GatePass Exp.", passportExp: "Passport Exp.", visaExpiry: "Visa Expiry", gpDays: "GP Days", ppDays: "PP Days", visaDays: "Visa Days", ppBeforeGp: "PP < GP?", actions: "Actions", save: "Save Record", cancel: "Cancel", confirmDelete: "Delete this record?", backToHome: "← Home", notifications: "Security Alerts", expired: "EXPIRED", urgent: "URGENT", warning: "WARNING", daysRemaining: "days left", noNotifications: "All systems normal.", sortGatePass: "🎫 GatePass", sortPassport: "📘 Passport", sortVisa: "🛂 Visa" },
-      ar: { title: "قيادة الهوية", search: "بحث...", addNew: "+ إضافة جديد", edit: "تعديل", delete: "حذف", print: "طباعة", exportPDF: "PDF", sn: "الرقم", fileNo: "رقم الملف", name: "الاسم", gatepassExp: "انتهاء التصريح", passportExp: "انتهاء الجواز", visaExpiry: "انتهاء التأشيرة", gpDays: "أيام التصريح", ppDays: "أيام الجواز", visaDays: "أيام التأشيرة", ppBeforeGp: "الجواز قبل التصريح؟", actions: "إجراءات", save: "حفظ", cancel: "إلغاء", confirmDelete: "حذف هذا السجل؟", backToHome: "← الرئيسية", notifications: "تنبيهات أمنية", expired: "منتهي", urgent: "عاجل", warning: "تحذير", daysRemaining: "يوم متبقي", noNotifications: "النظام آمن.", sortGatePass: "🎫 التصريح", sortPassport: "📘 الجواز", sortVisa: "🛂 التأشيرة" }
+      en: { title: "Identity Command", search: "Search identity...", addNew: "+ ADD NEW", edit: "Edit", delete: "Delete", print: "Print", exportPDF: "PDF", sn: "SN", fileNo: "File No", name: "Name", gatepassExp: "GatePass Exp.", passportExp: "Passport Exp.", visaExpiry: "Visa Expiry", gpDays: "GP Days", ppDays: "PP Days", visaDays: "Visa Days", ppBeforeGp: "PP < GP?", actions: "Actions", save: "Save Record", cancel: "Cancel", confirmDelete: "Delete this record?", backToHome: "← Home", notifications: "Security Alerts", expired: "EXPIRED", urgent: "URGENT", warning: "WARNING", daysRemaining: "days left", noNotifications: "All systems normal.", sortGatePass: "🎫 GatePass", sortPassport: "📘 Passport", sortVisa: "🛂 Visa", attachments: "Gate Pass Attachments", uploadFront: "Upload Gate Pass Front", uploadBack: "Upload Gate Pass Back", viewAttachments: "View Attachments", saveFirst: "Save the record first, then upload the front and back.", fileHint: "JPG or PDF, up to 10 MB each.", noAttachments: "No gate pass attachments uploaded.", front: "Front", back: "Back", download: "Download", uploading: "Uploading", uploaded: "uploaded successfully.", close: "Close" },
+      ar: { title: "قيادة الهوية", search: "بحث...", addNew: "+ إضافة جديد", edit: "تعديل", delete: "حذف", print: "طباعة", exportPDF: "PDF", sn: "الرقم", fileNo: "رقم الملف", name: "الاسم", gatepassExp: "انتهاء التصريح", passportExp: "انتهاء الجواز", visaExpiry: "انتهاء التأشيرة", gpDays: "أيام التصريح", ppDays: "أيام الجواز", visaDays: "أيام التأشيرة", ppBeforeGp: "الجواز قبل التصريح؟", actions: "إجراءات", save: "حفظ", cancel: "إلغاء", confirmDelete: "حذف هذا السجل؟", backToHome: "← الرئيسية", notifications: "تنبيهات أمنية", expired: "منتهي", urgent: "عاجل", warning: "تحذير", daysRemaining: "يوم متبقي", noNotifications: "النظام آمن.", sortGatePass: "🎫 التصريح", sortPassport: "📘 الجواز", sortVisa: "🛂 التأشيرة", attachments: "مرفقات التصريح", uploadFront: "رفع وجه التصريح", uploadBack: "رفع ظهر التصريح", viewAttachments: "عرض المرفقات", saveFirst: "احفظ السجل أولاً، ثم ارفع الوجه والظهر.", fileHint: "JPG أو PDF، بحد أقصى 10 ميجابايت لكل ملف.", noAttachments: "لم يتم رفع أي مرفقات للتصريح.", front: "الوجه", back: "الظهر", download: "تنزيل", uploading: "جارٍ الرفع", uploaded: "تم الرفع بنجاح.", close: "إغلاق" }
     };
 
     function updateUI() {
@@ -285,7 +315,13 @@
       document.getElementById('btn-sort-gatepass').textContent = t.sortGatePass;
       document.getElementById('btn-sort-passport').textContent = t.sortPassport;
       document.getElementById('btn-sort-visa').textContent = t.sortVisa;
-      
+      document.getElementById('attachments-title').textContent = t.attachments;
+      document.getElementById('attachments-modal-title').textContent = t.attachments;
+      document.getElementById('upload-gate-pass-front').textContent = t.uploadFront;
+      document.getElementById('upload-gate-pass-back').textContent = t.uploadBack;
+      document.getElementById('close-attachments').setAttribute('aria-label', t.close);
+      updateAttachmentControls();
+
       // Update Headers
       const headers = document.querySelectorAll('thead th');
       const texts = [t.sn, t.fileNo, t.name, t.gatepassExp, t.passportExp, t.visaExpiry, t.gpDays, t.ppDays, t.visaDays, t.ppBeforeGp, t.actions];
@@ -353,12 +389,14 @@
           <td class="py-3 px-4 text-center">${before ? '<span class="text-red-500 font-bold">YES</span>' : '<span class="text-green-500">NO</span>'}</td>
           <td class="py-3 px-4 text-right">
             <button class="edit-btn text-cyan-400 hover:text-cyan-300 mr-2 text-xs font-bold uppercase">Edit</button>
-            <button class="delete-btn text-red-400 hover:text-red-300 text-xs font-bold uppercase">Del</button>
+            <button class="delete-btn text-red-400 hover:text-red-300 mr-2 text-xs font-bold uppercase">Del</button>
+            <button class="attachments-btn text-amber-400 hover:text-amber-300 text-xs font-bold uppercase">${t.viewAttachments}</button>
           </td>
         `;
         
         tr.querySelector('.edit-btn').onclick = () => openModal(row.id);
         tr.querySelector('.delete-btn').onclick = () => deleteRecord(row.id);
+        tr.querySelector('.attachments-btn').onclick = () => openAttachments(row.id);
         tbody.appendChild(tr);
       });
     }
@@ -428,10 +466,23 @@
     // MODAL & CRUD
     // ======================
     let editingId = null;
+    let editingEmployeeId = null;
     const modal = document.getElementById('modal');
+    const attachmentsModal = document.getElementById('attachments-modal');
+
+    function updateAttachmentControls() {
+      const disabled = !editingEmployeeId;
+      ['front', 'back'].forEach(side => {
+        document.getElementById(`gate-pass-${side}`).disabled = disabled;
+        document.getElementById(`upload-gate-pass-${side}`).disabled = disabled;
+      });
+      document.getElementById('attachments-help').textContent = disabled ? translations[currentLang].saveFirst : translations[currentLang].fileHint;
+      document.getElementById('attachment-status').textContent = translations[currentLang].fileHint;
+    }
 
     function openModal(id = null) {
       editingId = id;
+      editingEmployeeId = id || null;
       document.getElementById('modal-title').textContent = id ? translations[currentLang].edit : translations[currentLang].addNew;
       if (id) {
         const row = allData.find(r => r.id == id);
@@ -441,6 +492,7 @@
       } else {
         document.querySelectorAll('#modal input').forEach(i => i.value = '');
       }
+      updateAttachmentControls();
       modal.classList.remove('hidden');
     }
 
@@ -457,12 +509,91 @@
 
       if (!formData.file_no || !formData.name) return alert('File No and Name required');
 
+      const saveButton = document.getElementById('modal-save');
+      saveButton.disabled = true;
       try {
-        if (editingId) await supabaseClient.from('employee_passports').update(formData).eq('id', editingId);
-        else await supabaseClient.from('employee_passports').insert([formData]);
-        modal.classList.add('hidden');
-        fetchData();
+        const result = editingId
+          ? await supabaseClient.from('employee_passports').update(formData).eq('id', editingId)
+          : await supabaseClient.from('employee_passports').insert([formData]).select('id').single();
+        if (result.error) throw result.error;
+        editingId = result.data && result.data.id || editingId;
+        editingEmployeeId = editingId;
+        updateAttachmentControls();
+        await fetchData();
+        document.getElementById('attachment-status').textContent = translations[currentLang].fileHint;
       } catch (err) { alert('Error: ' + err.message); }
+      finally { saveButton.disabled = false; }
+    }
+
+    async function uploadGatePass(side, input) {
+      const file = input.files && input.files[0];
+      if (!file || !editingEmployeeId) return;
+      const button = document.getElementById(`upload-gate-pass-${side}`);
+      const status = document.getElementById('attachment-status');
+      const t = translations[currentLang];
+      button.disabled = true;
+      status.textContent = `${t.uploading} ${t[side]}…`;
+      try {
+        const result = await GatePassAttachments.upload(supabaseClient, editingEmployeeId, side, file);
+        if (result.error) throw result.error;
+        status.textContent = `${t[side]} ${t.uploaded}`;
+      } catch (err) {
+        status.textContent = err.message;
+      } finally {
+        input.value = '';
+        button.disabled = false;
+      }
+    }
+
+    async function openAttachments(employeeId) {
+      const content = document.getElementById('attachments-content');
+      const t = translations[currentLang];
+      content.textContent = t.uploading + '…';
+      attachmentsModal.classList.remove('hidden');
+      try {
+        const result = await GatePassAttachments.view(supabaseClient, employeeId);
+        if (result.error) throw result.error;
+        content.textContent = '';
+        if (!result.length) {
+          const empty = document.createElement('p');
+          empty.className = 'p-8 text-center text-gray-400';
+          empty.textContent = t.noAttachments;
+          content.appendChild(empty);
+          return;
+        }
+        result.sort((a, b) => a.side.localeCompare(b.side));
+        result.forEach(item => {
+          const section = document.createElement('section');
+          const heading = document.createElement('h3');
+          heading.className = 'font-bold text-white mb-2';
+          heading.textContent = t[item.side];
+          section.appendChild(heading);
+          if (item.type === 'application/pdf') {
+            const frame = document.createElement('iframe');
+            frame.className = 'attachment-frame';
+            frame.title = heading.textContent;
+            frame.src = item.url;
+            section.appendChild(frame);
+          } else {
+            const image = document.createElement('img');
+            image.className = 'attachment-preview';
+            image.alt = heading.textContent;
+            image.src = item.url;
+            section.appendChild(image);
+          }
+          const download = document.createElement('a');
+          download.className = 'inline-block mt-3 px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-bold rounded transition';
+          download.href = item.url;
+          download.download = `${item.side}.${item.type === 'application/pdf' ? 'pdf' : 'jpg'}`;
+          download.target = '_blank';
+          download.rel = 'noopener noreferrer';
+          download.textContent = t.download;
+          section.appendChild(download);
+          content.appendChild(section);
+        });
+      } catch (err) {
+        content.textContent = 'Error: ' + err.message;
+      }
     }
 
     async function deleteRecord(id) {
@@ -502,6 +633,15 @@
     document.getElementById('btn-add').onclick = () => openModal();
     document.getElementById('modal-cancel').onclick = () => modal.classList.add('hidden');
     document.getElementById('modal-save').onclick = saveRecord;
+    ['front', 'back'].forEach(side => {
+      document.getElementById(`upload-gate-pass-${side}`).onclick = () => document.getElementById(`gate-pass-${side}`).click();
+      document.getElementById(`gate-pass-${side}`).onchange = event => uploadGatePass(side, event.target);
+    });
+    document.getElementById('close-attachments').onclick = () => attachmentsModal.classList.add('hidden');
+    attachmentsModal.onclick = event => { if (event.target === attachmentsModal) attachmentsModal.classList.add('hidden'); };
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') attachmentsModal.classList.add('hidden');
+    });
     document.getElementById('search-input').oninput = (e) => renderTable(e.target.value);
     document.getElementById('btn-notifications').onclick = () => document.getElementById('notification-panel').classList.toggle('show');
     document.getElementById('close-notifications').onclick = () => document.getElementById('notification-panel').classList.remove('show');
